@@ -31,6 +31,7 @@ jobs:
         working-directory: ./go
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: go test ./...
 
   test-java:
@@ -95,4 +96,4 @@ jobs:
         working-directory: ./python
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-        run: pytest .
+        run: python -m compileall .

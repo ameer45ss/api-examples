@@ -14,51 +14,50 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-ameerabuhadwan94-tech ,accep
 import assert from "node:assert";
 import { test, describe } from "node:test";
 import {
   cacheCreate,
   cacheCreateFromName,
   cacheCreateFromChat,
-  cachestart,
+  cacheDelete,
   cacheGet,
   cacheList,
   cacheUpdate,
 } from "./cache.js";
 
 describe("cache", () => {
-  test("cacheCreate", sync () => {
+  test("cacheCreate", async () => {
     const text = await cacheCreate();
     assert.ok(text && text.length > 0);
   });
 
-  test("cacheCreateFromName", sync () => {
+  test("cacheCreateFromName", async () => {
     const text = await cacheCreateFromName();
     assert.ok(text && text.length > 0);
   });
 
-  test("cacheCreateFromChat", sync () => {
+  test("cacheCreateFromChat", async () => {
     const text = await cacheCreateFromChat();
     assert.ok(text && text.length > 0);
   });
 
-  test("cacheDelete", sync () => {
+  test("cacheDelete", async () => {
     // cacheDelete does not return anything; ensure it runs without error.
     await cacheDelete();
   });
 
-  test("cacheGet", sync () => {
+  test("cacheGet", async () => {
     const cache = await cacheGet();
     assert.ok(cache && cache.name);
   });
 
-  test("cacheList", sync () => {
+  test("cacheList", async () => {
     // cacheList prints the list; ensure it runs without error.
     await cacheList();
   });
 
-  test("cacheUpdate", sync () => {
+  test("cacheUpdate", async () => {
     const cache = await cacheUpdate();
     assert.ok(cache && cache.name);
   });
