@@ -52,6 +52,7 @@ jobs:
         working-directory: ./java
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: mvn -B test
 
   test-javascript:
@@ -75,6 +76,7 @@ jobs:
         working-directory: ./javascript
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: node --test *.test.js
 
   test-python:

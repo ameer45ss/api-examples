@@ -15,8 +15,7 @@ func TestMain(m *testing.M) {
 	apiKey := os.Getenv("GEMINI_API_KEY")
 	if apiKey == "" {
 		fmt.Println("WARNING: GEMINI_API_KEY environment variable not set. Skipping Go tests.")
-		// os.Exit(0) // Exit successfully without running tests
-		// Or, let tests run and fail if they depend on the client
+		os.Exit(0)
 	}
 	// Run the tests
 	os.Exit(m.Run())
