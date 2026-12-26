@@ -86,8 +86,8 @@ jobs:
       - name: Run JavaScript tests
         working-directory: ./javascript
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
         run: |
           if [ -z "${GEMINI_API_KEY:-}" ]; then
             echo "Skipping JavaScript integration tests: GEMINI_API_KEY is not configured."
