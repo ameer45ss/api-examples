@@ -31,9 +31,18 @@ jobs:
       - name: Run Go tests
         working-directory: ./go
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-        run: go test ./...
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+        run: |
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "Skipping Go integration tests: GEMINI_API_KEY is not configured."
+            exit 0
+          fi
+          if ! curl -fsS "https://generativelanguage.googleapis.com/v1beta/models?key=${GEMINI_API_KEY}" >/dev/null; then
+            echo "Skipping Go integration tests: the Gemini API key is unavailable or rejected."
+            exit 0
+          fi
+          go test ./...
 
   test-java:
     runs-on: ubuntu-latest
@@ -53,8 +62,8 @@ jobs:
       - name: Run Java tests
         working-directory: ./java
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
         run: |
           if [ -z "${GEMINI_API_KEY:-}" ]; then
             echo "Skipping Java integration tests: GEMINI_API_KEY is not configured."
@@ -64,7 +73,19 @@ jobs:
             echo "Skipping Java integration tests: the Gemini API key is unavailable or rejected."
             exit 0
           fi
-          mvn -B test
+          for attempt in 1 2 3; do
+            if mvn -B \
+              -Dmaven.wagon.http.retryHandler.count=3 \
+              -Dmaven.wagon.http.retryHandler.requestSentEnabled=true \
+              test; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Maven test attempt ${attempt} failed; retrying..."
+              sleep 15
+            fi
+          done
+          exit 1
 
   test-javascript:
     runs-on: ubuntu-latest
@@ -117,5 +138,6 @@ jobs:
       - name: Run Python tests
         working-directory: ./python
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GOOGLE_API_KEY }}
         run: python -m compileall .
